@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>圏論で考える心 第3回デモ</title>
+<style>
+:root { --navy:#1f3a5f; --orange:#e8892b; --blue:#2f6fa8; --pale:#d6e4f0; --gray:#e8e8e8; --ink:#1f2933; --bg:#f7f8fa; --green:#3f8a3a; --red:#c0392b; --card:#fff; --mute:#5b6770; }
+* { box-sizing:border-box; }
+[hidden] { display:none !important; }
+body { margin:0; background:var(--bg); color:var(--ink); font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic","Meiryo",sans-serif; line-height:1.7; }
+.wrap { max-width:1040px; margin:0 auto; padding:16px 16px 60px; }
+h1 { font-size:1.5rem; color:var(--navy); margin:.3em 0 .1em; }
+h2 { font-size:1.2rem; color:var(--navy); margin:.2em 0 .4em; }
+h3 { font-size:1.05rem; color:var(--navy); margin:.6em 0 .3em; }
+.sub, .muted { color:var(--mute); font-size:.92rem; }
+.card { background:var(--card); border-radius:14px; padding:16px 20px; margin:14px 0; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+.pale { background:var(--pale); }
+.btn { display:inline-block; border:0; border-radius:10px; padding:9px 18px; font-size:.98rem; font-weight:700; background:var(--orange); color:#fff; cursor:pointer; margin:4px 6px 4px 0; font-family:inherit; }
+.btn:disabled { opacity:.45; cursor:default; }
+.btn.sec { background:var(--navy); }
+.btn.ghost { background:#fff; color:var(--navy); border:2px solid var(--navy); }
+.btn.sm { padding:5px 12px; font-size:.9rem; }
+.tabs { display:flex; gap:8px; flex-wrap:wrap; margin:12px 0; }
+.tabs button { border:2px solid var(--navy); background:#fff; color:var(--navy); border-radius:22px; padding:6px 15px; font-size:.95rem; font-weight:700; cursor:pointer; font-family:inherit; }
+.tabs button.on { background:var(--navy); color:#fff; }
+.grid2 { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:16px; align-items:start; }
+@media (max-width:780px) { .grid2 { grid-template-columns:minmax(0,1fr); } }
+table { border-collapse:collapse; width:100%; font-size:.95rem; }
+th, td { border-bottom:1px solid var(--gray); padding:5px 8px; text-align:left; vertical-align:middle; }
+th { color:var(--navy); }
+.tw { overflow-x:auto; }
+svg { display:block; margin:0 auto; max-width:100%; height:auto; user-select:none; }
+select, input[type=text] { font-family:inherit; font-size:.95rem; padding:4px 6px; border:1px solid #b8c2cc; border-radius:6px; background:#fff; color:var(--ink); }
+input[type=text] { width:100%; }
+.note { border-left:4px solid var(--orange); padding:4px 12px; background:#fff8f0; margin:10px 0; }
+.fb { border-radius:10px; padding:10px 14px; margin:10px 0; font-weight:700; }
+.fb.ok { background:#e6f3e4; color:var(--green); }
+.fb.ng { background:#fbe9e7; color:var(--red); }
+.fb.neu { background:var(--pale); color:var(--navy); }
+.ok { color:var(--green); font-weight:700; }
+.ng { color:var(--red); font-weight:700; }
+.tag { display:inline-block; background:var(--navy); color:#fff; border-radius:6px; padding:1px 9px; font-size:.82rem; margin-right:6px; }
+.chips { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0; }
+.chip { border:2px solid var(--navy); background:#fff; color:var(--navy); border-radius:18px; padding:4px 12px; font-weight:700; cursor:pointer; font-family:inherit; font-size:.95rem; }
+.chip.on { background:var(--orange); border-color:var(--orange); color:#fff; }
+.mono { font-family:"IBM Plex Mono",Menlo,Consolas,monospace; }
+.small { font-size:.86rem; }
+.foot { margin-top:30px; font-size:.84rem; color:var(--mute); }
+svg text { font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic","Meiryo",sans-serif; }
+.clk { cursor:pointer; }
+.stat { font-size:1.5rem; font-weight:800; color:var(--orange); }
+.center { text-align:center; }
+.grid2.r { grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr); } @media (max-width:780px) { .grid2.r { grid-template-columns:minmax(0,1fr); } }
+</style></head>
+<body><div class="wrap">
+<div class="sub">圏論で考える心（全4回）</div>
+<h1>第3回 圏・関手・自然変換：デモ</h1>
+<div class="sub">圏・同型・関手・自然変換を、動かして確かめます。</div>
+<nav class="tabs">
+  <button data-t="cat">① 圏にするには？</button>
+  <button data-t="iso">② 同型（DNA と RNA）</button>
+  <button data-t="lift">③ 関手：リストへの持ち上げ</button>
+  <button data-t="ana">④ 類推を関手として見る</button>
+  <button data-t="nat">⑤ 自然変換</button>
+</nav>
+
+<section class="tab" id="cat">
+  <div class="card">
+    <h2>① P → Q → R を圏にするには、何が足りない？</h2>
+    <p>圏には「どの対象にも恒等の矢印がある」「つながる矢印は必ず合成できる」という条件があります。足りない矢印を選んで「判定」を押してください。<b>最小限</b>で圏にするのが目標です。</p>
+    <div class="chips" id="ctCh"></div>
+    <button class="btn" id="ctGo">判定</button><button class="btn ghost" id="ctClr">やり直す</button>
+  </div>
+  <div class="grid2">
+    <div class="card"><svg id="ctSvg" viewBox="0 0 600 330"></svg></div>
+    <div class="card"><div id="ctFb" class="fb neu">矢印を選んでください。</div><div id="ctMore"></div></div>
+  </div>
+</section>
+
+<section class="tab" id="iso" hidden>
+  <div class="card">
+    <h2>② 同型：行って戻れる対応</h2>
+    <p>DNA の塩基（左）を RNA の塩基（右）に対応させます。左をクリックしてから右をクリックしてください（もう一度選び直すと付け替わります）。逆向きの対応で元に戻れる（g ∘ f ＝ id、f ∘ g ＝ id）とき、<b>同型</b>です。</p>
+    <button class="btn" id="isTr">転写の対応にする</button><button class="btn sec" id="isRnd">ランダムな同型</button><button class="btn ghost" id="isClr">全部消す</button>
+    <p>見つけた同型：<span class="stat" id="isCnt">0</span> / 24 通り</p>
+  </div>
+  <div class="grid2">
+    <div class="card"><svg id="isSvg" viewBox="0 0 520 330"></svg></div>
+    <div class="card">
+      <div id="isFb" class="fb neu"></div>
+      <h3>配列を写してみる</h3>
+      <input type="text" id="isSeq" value="TACGGATC">
+      <div id="isOut" class="mono" style="margin-top:8px"></div>
+      <p class="small muted">4つずつの要素の間の同型は 4 × 3 × 2 × 1 ＝ 24 通り。生物学で役立つのは、そのうち転写（A↦U、C↦G、G↦C、T↦A）の1つです（Spivak, 2014）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="tab" id="lift" hidden>
+  <div class="card">
+    <h2>③ 関手：数の関数を、リストの関数に「持ち上げる」</h2>
+    <p>数から数への関数 f を、リストからリストへの関数に持ち上げます。関手であるためには、持ち上げた関数が「つないでから変換 ＝ 変換してからつなぐ」を満たす（リストの構造を保つ）必要があります。</p>
+    <div class="chips" id="lfF"></div>
+    <div class="grid2">
+      <div><b>リスト xs</b><input type="text" id="lfX" value="1, 2, 3"></div>
+      <div><b>リスト ys</b><input type="text" id="lfY" value="4, 5"></div>
+    </div>
+  </div>
+  <div class="card"><svg id="lfSvg" viewBox="0 0 640 230" style="max-width:600px"></svg></div>
+  <div class="card"><div class="tw"><table id="lfTab"></table></div>
+    <div class="fb neu">ふつうの maplist だけでなく、各要素を2回ずつ並べる maplist′ も構造を保ちます。関手の条件だけでは、持ち上げ方が<b>1つに決まらない</b>のです（Phillips &amp; Wilson, 2010）。どれを選ぶべきかは、第4回の「随伴」で決まります。</div>
+    <p class="small muted">「逆順にしてから当てはめる」は、構造を保たない例として授業で用意したものです。</p>
+  </div>
+</section>
+
+<section class="tab" id="ana" hidden>
+  <div class="card">
+    <h2>④ 「原子は小さな太陽系だ」を関手として見る</h2>
+    <p>太陽系の「対象」を原子の何に写すかを選ぶと、太陽系の関係（矢印）が原子の側でも保たれるかを確かめます。すべての関係が保たれる写し方が、関手にあたります。</p>
+    <p class="small muted">この類推の当てはめと、関係の選び方は授業用のものです。</p>
+  </div>
+  <div class="grid2">
+    <div class="card"><svg id="anSvg" viewBox="0 0 600 385"></svg>
+      <div class="chips" id="anSel"></div></div>
+    <div class="card"><div class="tw"><table id="anTab"></table></div><div id="anFb" class="fb" hidden></div></div>
+  </div>
+</section>
+
+<section class="tab" id="nat" hidden>
+  <div class="card">
+    <h2>⑤ 自然変換：2つの道すじは一致するか</h2>
+    <p>リストに対する操作 α と、要素の翻訳 f があります。「α してから f で翻訳」と「f で翻訳してから α」が、<b>どんな f でも</b>一致するとき、α は自然変換です。</p>
+    <div class="chips" id="ntA"></div>
+    <div id="ntIn"></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><svg id="ntSvg" viewBox="0 0 600 360"></svg></div>
+    <div class="card"><div id="ntFb" class="fb"></div><div id="ntExp" class="small"></div></div>
+  </div>
+</section>
+
+<div class="foot">このページは授業の理解を深めるための教材です。ファイル1つで動きます（インターネット接続は不要）。</div>
+</div>
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const NSV = 'http://www.w3.org/2000/svg';
+const COL = { o:'#e8892b', b:'#2f6fa8', n:'#1f3a5f', g:'#3f8a3a', r:'#c0392b', k:'#8a96a3', p:'#d6e4f0' };
+function S(tag, a, p) { const e = document.createElementNS(NSV, tag); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
+function T(p, x, y, txt, a) { const t = S('text', Object.assign({ x, y, 'text-anchor':'middle', 'dominant-baseline':'central', 'font-size':16, fill:'#1f2933' }, a || {}), p); t.textContent = txt; return t; }
+function clear(el) { while (el.firstChild) el.removeChild(el.firstChild); }
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c])); }
+// arrow from (x1,y1) to (x2,y2), shortened by r1 / r2
+function arr(p, x1, y1, x2, y2, o) {
+  o = Object.assign({ c:'o', w:2.4, r1:0, r2:0, dash:null, bend:0 }, o || {});
+  const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1;
+  const ax = x1 + dx * o.r1 / L, ay = y1 + dy * o.r1 / L, bx = x2 - dx * o.r2 / L, by = y2 - dy * o.r2 / L;
+  const a = { stroke:COL[o.c] || o.c, 'stroke-width':o.w, fill:'none', 'marker-end':'url(#m' + (COL[o.c] ? o.c : 'o') + ')' };
+  if (o.dash) a['stroke-dasharray'] = o.dash;
+  let e;
+  if (o.bend) {
+    const mx = (ax + bx) / 2 - dy / L * o.bend, my = (ay + by) / 2 + dx / L * o.bend;
+    a.d = `M${ax},${ay} Q${mx},${my} ${bx},${by}`; e = S('path', a, p); e._mid = [(ax + 2 * mx + bx) / 4, (ay + 2 * my + by) / 4];
+  } else { Object.assign(a, { x1:ax, y1:ay, x2:bx, y2:by }); e = S('line', a, p); e._mid = [(ax + bx) / 2, (ay + by) / 2]; }
+  return e;
+}
+function loop(p, x, y, r, o) { // self-loop above a node at (x,y) with node radius r
+  o = Object.assign({ c:'b', w:2.2 }, o || {});
+  return S('path', { d:`M${x - 10},${y - r} C${x - 34},${y - r - 46} ${x + 34},${y - r - 46} ${x + 10},${y - r - 2}`, stroke:COL[o.c], 'stroke-width':o.w, fill:'none', 'marker-end':'url(#m' + o.c + ')' }, p);
+}
+function addDefs() {
+  const sv = S('svg', { width:0, height:0, style:'position:absolute' }, document.body);
+  const d = S('defs', {}, sv);
+  for (const k in COL) {
+    const m = S('marker', { id:'m' + k, viewBox:'0 0 10 10', refX:9, refY:5, markerWidth:7, markerHeight:7, orient:'auto-start-reverse', markerUnits:'strokeWidth' }, d);
+    S('path', { d:'M0,0 L10,5 L0,10 z', fill:COL[k] }, m);
+  }
+}
+function initTabs() {
+  const bs = $$('.tabs button');
+  const show = id => { bs.forEach(b => b.classList.toggle('on', b.dataset.t === id)); $$('section.tab').forEach(s => s.hidden = s.id !== id); };
+  bs.forEach(b => b.onclick = () => { show(b.dataset.t); try { history.replaceState(null, '', '#' + b.dataset.t); } catch (e) {} });
+  const h = (location.hash || '').slice(1);
+  show(bs.some(b => b.dataset.t === h) ? h : bs[0].dataset.t);
+}
+function fb(el, kind, html) { el.className = 'fb ' + kind; el.innerHTML = html; el.hidden = false; }
+function sel(opts, val, on) { const s = document.createElement('select'); opts.forEach(o => { const op = document.createElement('option'); op.value = o; op.textContent = o; if (o === val) op.selected = true; s.appendChild(op); }); if (on) s.onchange = () => on(s.value); return s; }
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function fmtList(xs) { return '[' + xs.join(', ') + ']'; }
+function parseNums(s) { return s.split(/[,\s、，]+/).filter(x => x !== '').map(Number).filter(x => !isNaN(x)); }
+addDefs();
+
+// ---------- ① complete to a category ----------
+(function () {
+  const C = [
+    { k:'idP', lab:'id_P（P → P）', need:true }, { k:'idQ', lab:'id_Q（Q → Q）', need:true }, { k:'idR', lab:'id_R（R → R）', need:true },
+    { k:'gf', lab:'g ∘ f（P → R）', need:true }, { k:'qp', lab:'Q → P', need:false }, { k:'rq', lab:'R → Q', need:false }
+  ];
+  const on = {};
+  const ch = $('#ctCh');
+  C.forEach(c => { const b = document.createElement('button'); b.className = 'chip'; b.textContent = c.lab; b.onclick = () => { on[c.k] = !on[c.k]; $('#ctFb').className = 'fb neu'; $('#ctFb').textContent = '選び終えたら「判定」を押してください。'; $('#ctMore').innerHTML = ''; draw(); }; c.btn = b; ch.appendChild(b); });
+  const P = [100, 190], Q = [300, 190], R = [500, 190];
+  function draw() {
+    C.forEach(c => c.btn.classList.toggle('on', !!on[c.k]));
+    const svg = $('#ctSvg'); clear(svg);
+    arr(svg, P[0], P[1], Q[0], Q[1], { c:'n', w:3, r1:32, r2:36 }); T(svg, 200, 172, 'f', { 'font-weight':800, 'font-size':20 });
+    arr(svg, Q[0], Q[1], R[0], R[1], { c:'n', w:3, r1:32, r2:36 }); T(svg, 400, 172, 'g', { 'font-weight':800, 'font-size':20 });
+    if (on.gf) { arr(svg, P[0], P[1] + 20, R[0], R[1] + 20, { c:'o', w:3, r1:30, r2:34, bend:-70 }); T(svg, 300, 290, 'g ∘ f', { 'font-weight':800, fill:'#e8892b', 'font-size':18 }); }
+    if (on.qp) { arr(svg, Q[0], Q[1] - 20, P[0], P[1] - 20, { c:'r', w:2.4, r1:30, r2:32, bend:-40 }); T(svg, 200, 118, 'Q → P', { fill:'#c0392b', 'font-weight':700, 'font-size':14 }); }
+    if (on.rq) { arr(svg, R[0], R[1] - 20, Q[0], Q[1] - 20, { c:'r', w:2.4, r1:30, r2:32, bend:-40 }); T(svg, 400, 118, 'R → Q', { fill:'#c0392b', 'font-weight':700, 'font-size':14 }); }
+    [['P', P, 'idP'], ['Q', Q, 'idQ'], ['R', R, 'idR']].forEach(([n, p, k]) => {
+      if (on[k]) { S('path', { d:`M${p[0] - 14},${p[1] - 30} C${p[0] - 50},${p[1] - 105} ${p[0] + 50},${p[1] - 105} ${p[0] + 14},${p[1] - 32}`, stroke:COL.b, 'stroke-width':2.6, fill:'none', 'marker-end':'url(#mb)' }, svg); T(svg, p[0], p[1] - 98, 'id_' + n, { fill:'#2f6fa8', 'font-weight':700, 'font-size':14 }); }
+      S('circle', { cx:p[0], cy:p[1], r:30, fill:'#d6e4f0', stroke:'#1f3a5f', 'stroke-width':2 }, svg); T(svg, p[0], p[1], n, { 'font-weight':800, 'font-size':22 });
+    });
+    const n = 2 + C.filter(c => on[c.k]).length;
+    T(svg, 300, 20, '矢印の数：' + n + ' 本', { 'font-weight':700, fill:'#1f3a5f' });
+  }
+  $('#ctGo').onclick = () => {
+    const miss = C.filter(c => c.need && !on[c.k]), extra = C.filter(c => !c.need && on[c.k]);
+    const msg = [];
+    miss.forEach(c => msg.push(c.k === 'gf' ? '・g ∘ f がありません：f と g はつながる（Q で出会う）ので、合成した P → R の矢印が必要です。' : '・' + c.lab.split('（')[0] + ' がありません：どの対象にも恒等の矢印（何もしない矢印）が必要です。'));
+    extra.forEach(c => msg.push('・' + c.lab + ' は必要ありません。加えると、たとえば f との合成など、さらに必要な矢印が増えてしまいます（最小限ではない）。'));
+    if (!miss.length && !extra.length) {
+      fb($('#ctFb'), 'ok', '正解です。もとの f、g に、恒等の矢印3本と g ∘ f を加えた、全部で6本の矢印で圏になります。');
+      $('#ctMore').innerHTML = '<h3>合成を確かめる</h3><table><tr><td>f ∘ id_P</td><td>＝ f</td></tr><tr><td>id_Q ∘ f</td><td>＝ f</td></tr><tr><td>g ∘ f</td><td>＝ g ∘ f（P → R）</td></tr><tr><td>id_R ∘ (g ∘ f)</td><td>＝ g ∘ f</td></tr></table><p class="small">つながるどの2本を合成しても、6本のどれかになります。</p>';
+    } else { fb($('#ctFb'), 'ng', 'まだ圏として最小限ではありません。<div style="font-weight:400;margin-top:6px">' + msg.join('<br>') + '</div>'); $('#ctMore').innerHTML = ''; }
+  };
+  $('#ctClr').onclick = () => { C.forEach(c => on[c.k] = false); $('#ctFb').className = 'fb neu'; $('#ctFb').textContent = '矢印を選んでください。'; $('#ctMore').innerHTML = ''; draw(); };
+  draw();
+})();
+
+// ---------- ② isomorphism ----------
+(function () {
+  const D = ['A', 'C', 'G', 'T'], Rn = ['A', 'C', 'G', 'U'];
+  const TR = { A:'U', C:'G', G:'C', T:'A' };
+  let f = Object.assign({}, TR), selD = null;
+  const found = new Set();
+  const svg = $('#isSvg');
+  function draw() {
+    clear(svg);
+    S('ellipse', { cx:130, cy:175, rx:85, ry:150, fill:'#d6e4f0' }, svg); S('ellipse', { cx:390, cy:175, rx:85, ry:150, fill:'#eef1f4' }, svg);
+    T(svg, 130, 14, 'DNA の塩基', { 'font-weight':700, fill:'#1f3a5f' }); T(svg, 390, 14, 'RNA の塩基', { 'font-weight':700, fill:'#1f3a5f' });
+    const y = i => 70 + i * 70;
+    D.forEach((d, i) => { if (f[d]) arr(svg, 130, y(i), 390, y(Rn.indexOf(f[d])), { c:'o', w:3, r1:26, r2:30 }); });
+    D.forEach((d, i) => { const g = S('g', { class:'clk' }, svg); S('circle', { cx:130, cy:y(i), r:24, fill:selD === d ? '#e8892b' : '#2f6fa8' }, g); T(g, 130, y(i), d, { fill:'#fff', 'font-weight':800, 'font-size':20 }); g.onclick = () => { selD = selD === d ? null : d; draw(); }; });
+    Rn.forEach((r, i) => { const g = S('g', { class:'clk' }, svg); S('circle', { cx:390, cy:y(i), r:24, fill:'#fff', stroke:'#1f3a5f', 'stroke-width':2 }, g); T(g, 390, y(i), r, { 'font-weight':800, 'font-size':20 }); g.onclick = () => { if (selD) { f[selD] = r; selD = null; draw(); } }; });
+    if (selD) T(svg, 260, 322, '「' + selD + '」の行き先を右から選んでください', { fill:'#e8892b', 'font-weight':700, 'font-size':14 });
+    const all = D.every(d => f[d]);
+    const img = D.filter(d => f[d]).map(d => f[d]);
+    const inj = new Set(img).size === img.length;
+    const box = $('#isFb');
+    if (!all) fb(box, 'neu', 'まだ行き先が決まっていない塩基があります（' + D.filter(d => !f[d]).join('、') + '）。');
+    else if (!inj) { const dup = Rn.filter(r => img.filter(x => x === r).length > 1); fb(box, 'ng', '関数ではありますが、同型ではありません。「' + dup.join('、') + '」に2つ以上が集まっていて、逆向きに戻るとき行き先が決まりません（' + Rn.filter(r => !img.includes(r)).join('、') + ' には誰も来ていません）。'); }
+    else {
+      const inv = {}; D.forEach(d => inv[f[d]] = d);
+      found.add(D.map(d => f[d]).join(''));
+      fb(box, 'ok', '同型です。逆向き g：' + Rn.map(r => r + '↦' + inv[r]).join('、') + '。<br>g ∘ f ＝ id（DNA に戻る）、f ∘ g ＝ id（RNA に戻る）。' + (D.every(d => f[d] === TR[d]) ? '<br>これが<b>転写</b>の対応です。' : ''));
+    }
+    $('#isCnt').textContent = found.size;
+    seq();
+  }
+  function seq() {
+    const s = $('#isSeq').value.toUpperCase().replace(/[^ACGT]/g, '');
+    const out = $('#isOut');
+    const all = D.every(d => f[d]);
+    if (!s) { out.textContent = 'A、C、G、T の文字で入力してください。'; return; }
+    if (!all) { out.textContent = '対応を完成させると、配列を写せます。'; return; }
+    const r = s.split('').map(c => f[c]).join('');
+    const img = D.map(d => f[d]); const inj = new Set(img).size === 4;
+    let h = 'DNA　' + s + '<br>↓ f<br>RNA　' + r;
+    if (inj) { const inv = {}; D.forEach(d => inv[f[d]] = d); h += '<br>↓ g<br>DNA　' + r.split('').map(c => inv[c]).join('') + '　<span class="ok">元に戻った</span>'; }
+    else h += '<br><span class="ng">逆向きの g がないので、元の DNA を一意に復元できません。</span>';
+    out.innerHTML = h;
+  }
+  $('#isSeq').oninput = seq;
+  $('#isTr').onclick = () => { f = Object.assign({}, TR); draw(); };
+  $('#isRnd').onclick = () => { const p = shuffle(Rn); f = {}; D.forEach((d, i) => f[d] = p[i]); draw(); };
+  $('#isClr').onclick = () => { f = {}; selD = null; draw(); };
+  draw();
+})();
+
+// ---------- ③ list lifting ----------
+(function () {
+  const FS = { '2乗（sqr）':x => x * x, '＋1':x => x + 1, '2倍':x => 2 * x };
+  let fk = '2乗（sqr）';
+  const fb0 = $('#lfF');
+  Object.keys(FS).forEach(k => { const b = document.createElement('button'); b.className = 'chip'; b.textContent = 'f ＝ ' + k; b.onclick = () => { fk = k; upd(); }; b.dataset.k = k; fb0.appendChild(b); });
+  const LIFT = [
+    ['maplist(f)', 'ふつう：各要素に f', (f, xs) => xs.map(f)],
+    ['maplist′(f)', '各要素を2回ずつ並べる', (f, xs) => xs.flatMap(x => [f(x), f(x)])],
+    ['逆順にして当てはめる', '（授業用の反例）', (f, xs) => xs.slice().reverse().map(f)]
+  ];
+  function upd() {
+    Array.from(fb0.children).forEach(b => b.classList.toggle('on', b.dataset.k === fk));
+    const f = FS[fk], X = parseNums($('#lfX').value), Y = parseNums($('#lfY').value);
+    const svg = $('#lfSvg'); clear(svg);
+    const box = (x, y, t, w) => { S('rect', { x:x - w / 2, y:y - 22, width:w, height:44, rx:10, fill:'#d6e4f0', stroke:'#1f3a5f', 'stroke-width':1.5 }, svg); T(svg, x, y, t, { 'font-weight':700, 'font-size':15 }); };
+    arr(svg, 200, 50, 440, 50, { c:'o', w:3 }); T(svg, 320, 32, 'f ＝ ' + fk, { 'font-weight':700, fill:'#e8892b' });
+    arr(svg, 230, 180, 410, 180, { c:'o', w:3 }); T(svg, 320, 162, 'List(f) ＝ 持ち上げた f', { 'font-weight':700, fill:'#e8892b' });
+    arr(svg, 130, 76, 130, 154, { c:'b', w:2.4, dash:'6 5' }); arr(svg, 510, 76, 510, 154, { c:'b', w:2.4, dash:'6 5' }); T(svg, 70, 115, '関手 List', { 'font-weight':700, fill:'#2f6fa8', 'font-size':14 });
+    box(130, 50, '数 ' + (X[0] !== undefined ? X[0] : 'x'), 140); box(510, 50, (X[0] !== undefined ? f(X[0]) : 'f(x)'), 140);
+    box(130, 180, fmtList(X), 190); box(510, 180, fmtList(X.map(f)), 190);
+    let h = '<tr><th>持ち上げ方</th><th>xs を変換</th><th>xs ++ ys を変換</th><th>変換してからつなぐ</th><th>構造を保つ？</th></tr>';
+    LIFT.forEach(([nm, d, L]) => {
+      const a = L(f, X.concat(Y)), b = L(f, X).concat(L(f, Y)), ok = fmtList(a) === fmtList(b);
+      h += '<tr><td><b>' + nm + '</b><br><span class="small muted">' + d + '</span></td><td class="mono">' + fmtList(L(f, X)) + '</td><td class="mono">' + fmtList(a) + '</td><td class="mono">' + fmtList(b) + '</td><td>' + (ok ? '<span class="ok">○ 保つ</span>' : '<span class="ng">× 保たない</span>') + '</td></tr>';
+    });
+    $('#lfTab').innerHTML = h;
+  }
+  $('#lfX').oninput = upd; $('#lfY').oninput = upd; upd();
+})();
+
+// ---------- ④ analogy ----------
+(function () {
+  const SO = ['太陽', '惑星'], TO = ['原子核', '電子'];
+  const SA = [['惑星', '回る', '太陽'], ['太陽', '引きつける', '惑星'], ['太陽', 'より重い', '惑星']];
+  const TA = [['電子', '回る', '原子核'], ['原子核', '引きつける', '電子'], ['原子核', 'より重い', '電子']];
+  const F = { 太陽:'電子', 惑星:'原子核' };
+  const sb = $('#anSel');
+  SO.forEach(o => { const w = document.createElement('span'); w.innerHTML = '<b>' + o + '</b> ↦ '; w.appendChild(sel(TO, F[o], v => { F[o] = v; draw(); })); w.style.marginRight = '18px'; sb.appendChild(w); });
+  function draw() {
+    const svg = $('#anSvg'); clear(svg);
+    const PS = { 太陽:[150, 100], 惑星:[450, 100] }, PT = { 原子核:[150, 290], 電子:[450, 290] };
+    T(svg, 40, 100, '太陽系', { 'font-weight':800, fill:'#1f3a5f' }); T(svg, 40, 290, '原子', { 'font-weight':800, fill:'#1f3a5f' });
+    const BEND = { 回る:90, 引きつける:0, より重い:70 }, LY = { 回る:-62, 引きつける:-14, より重い:52 };
+    const rel = (P, list) => list.forEach(([a, r, b]) => { const e = arr(svg, P[a][0], P[a][1], P[b][0], P[b][1], { c:'n', w:2, r1:34, r2:36, bend:BEND[r] }); T(svg, 300, P[a][1] + LY[r], r + '（' + a + ' → ' + b + '）', { 'font-size':13, 'font-weight':700 }); });
+    rel(PS, SA); rel(PT, TA);
+    SO.forEach(o => arr(svg, PS[o][0], PS[o][1] + 34, PT[F[o]][0], PT[F[o]][1] - 36, { c:'o', w:2.6, dash:'8 5' }));
+    [[PS, SO], [PT, TO]].forEach(([P, L]) => L.forEach(o => { S('circle', { cx:P[o][0], cy:P[o][1], r:32, fill:'#d6e4f0', stroke:'#1f3a5f', 'stroke-width':2 }, svg); T(svg, P[o][0], P[o][1], o, { 'font-weight':800, 'font-size':15 }); }));
+    T(svg, 300, 370, 'オレンジの点線：対象をどこへ写すか', { 'font-size':13, fill:'#e8892b', 'font-weight':700 });
+    let h = '<tr><th>太陽系の関係</th><th>写した先で必要な関係</th><th>原子にあるか</th></tr>', ok = 0;
+    SA.forEach(([a, r, b]) => { const need = [F[a], r, F[b]]; const has = TA.some(t => t.join() === need.join()); if (has) ok++; h += '<tr><td>' + a + ' →<b>' + r + '</b>→ ' + b + '</td><td>' + need[0] + ' →' + r + '→ ' + need[2] + '</td><td>' + (has ? '<span class="ok">○ 保たれる</span>' : '<span class="ng">× ない</span>') + '</td></tr>'; });
+    $('#anTab').innerHTML = h;
+    if (ok === SA.length) fb($('#anFb'), 'ok', 'すべての関係が保たれます。この写し方は関手のように働き、「原子は小さな太陽系」という類推の骨組みになります。<span style="font-weight:400"><br>ただし「太陽は光を出す」のような性質は、関係ではないので写されません。類推で何が写り、何が写らないかを考えてみましょう。</span>');
+    else fb($('#anFb'), 'ng', '保たれない関係が ' + (SA.length - ok) + ' つあります。関係（矢印）を保つように対象を写し直してみましょう。');
+  }
+  draw();
+})();
+
+// ---------- ⑤ natural transformation ----------
+(function () {
+  const FS = { '2乗':x => x * x, '符号反転（−x）':x => -x, '＋1':x => x + 1 };
+  const AL = { rev:'反転（逆順にする）', cat:'連結（リストのリストをつなぐ）', sort:'小さい順に並べ替える' };
+  let a = 'rev', fk = '2乗', nums = '1, 2, 3', groups = 'a b | a c | c';
+  const fmap = { a:'1', b:'1', c:'2' };
+  const ab = $('#ntA');
+  Object.keys(AL).forEach(k => { const b = document.createElement('button'); b.className = 'chip'; b.dataset.k = k; b.textContent = 'α ＝ ' + AL[k]; b.onclick = () => { a = k; if (k === 'sort' && nums === '1, 2, 3') nums = '-3, 1, 2'; inputs(); draw(); }; ab.appendChild(b); });
+  function inputs() {
+    Array.from(ab.children).forEach(b => b.classList.toggle('on', b.dataset.k === a));
+    const box = $('#ntIn'); box.innerHTML = '';
+    if (a === 'cat') {
+      box.innerHTML = '<b>リストのリスト</b>（「|」で区切る）<input type="text" id="ntG"><div style="margin-top:8px"><b>f</b>：</div>';
+      const inp = box.querySelector('#ntG'); inp.value = groups; inp.oninput = () => { groups = inp.value; draw(); };
+      const d = box.lastChild;
+      ['a', 'b', 'c'].forEach(k => { const w = document.createElement('span'); w.style.marginRight = '14px'; w.innerHTML = k + ' ↦ '; w.appendChild(sel(['1', '2', '3'], fmap[k], v => { fmap[k] = v; draw(); })); d.appendChild(w); });
+      box.insertAdjacentHTML('beforeend', '<p class="small muted">初期値は Spivak (2014) の例を短くしたものです（f：a↦1、b↦1、c↦2）。</p>');
+    } else {
+      box.innerHTML = '<b>数のリスト</b><input type="text" id="ntN"><div class="chips" id="ntF"></div>';
+      const inp = box.querySelector('#ntN'); inp.value = nums; inp.oninput = () => { nums = inp.value; draw(); };
+      const fc = box.querySelector('#ntF');
+      Object.keys(FS).forEach(k => { const b = document.createElement('button'); b.className = 'chip' + (k === fk ? ' on' : ''); b.textContent = 'f ＝ ' + k; b.onclick = () => { fk = k; Array.from(fc.children).forEach(c => c.classList.toggle('on', c === b)); draw(); }; fc.appendChild(b); });
+      if (a === 'sort') box.insertAdjacentHTML('beforeend', '<p class="small muted">並べ替えは、自然でない操作の例として授業で用意したものです。</p>');
+    }
+  }
+  function draw() {
+    let start, top, left, p1, p2, lab;
+    if (a === 'cat') {
+      const G = groups.split('|').map(g => g.trim().split(/[\s,、]+/).filter(Boolean).filter(x => 'abc'.includes(x)));
+      const f = x => fmap[x];
+      const L = xs => '[' + xs.join(', ') + ']', LL = g => '[ ' + g.map(L).join(', ') + ' ]';
+      start = LL(G); top = L(G.flat()); left = LL(G.map(g => g.map(f)));
+      p1 = L(G.flat().map(f)); p2 = L(G.map(g => g.map(f)).flat());
+      lab = ['List(List X)', 'List(X)', 'List(List Y)', 'List(Y)'];
+    } else {
+      const xs = parseNums(nums), f = FS[fk];
+      const al = a === 'rev' ? (v => v.slice().reverse()) : (v => v.slice().sort((p, q) => p - q));
+      start = fmtList(xs); top = fmtList(al(xs)); left = fmtList(xs.map(f));
+      p1 = fmtList(al(xs).map(f)); p2 = fmtList(al(xs.map(f)));
+      lab = ['List(X)', 'List(X)', 'List(Y)', 'List(Y)'];
+    }
+    const svg = $('#ntSvg'); clear(svg);
+    const TL = [140, 70], TR = [460, 70], BL = [140, 270], BR = [460, 270];
+    arr(svg, TL[0] + 95, TL[1], TR[0] - 95, TR[1], { c:'o', w:3.2 }); T(svg, 300, 48, 'α', { 'font-weight':800, fill:'#e8892b', 'font-size':20 });
+    arr(svg, BL[0] + 95, BL[1], BR[0] - 95, BR[1], { c:'b', w:3.2 }); T(svg, 300, 248, 'α', { 'font-weight':800, fill:'#2f6fa8', 'font-size':20 });
+    arr(svg, TL[0], TL[1] + 40, BL[0], BL[1] - 42, { c:'b', w:3.2 }); T(svg, TL[0] - 40, 170, 'f で翻訳', { 'font-weight':700, fill:'#2f6fa8', 'font-size':14 });
+    arr(svg, TR[0], TR[1] + 40, BR[0], BR[1] - 42, { c:'o', w:3.2 }); T(svg, TR[0] + 44, 170, 'f で翻訳', { 'font-weight':700, fill:'#e8892b', 'font-size':14 });
+    const nd = (p, l, v, c) => { S('rect', { x:p[0] - 95, y:p[1] - 36, width:190, height:72, rx:12, fill:'#fff', stroke:'#1f3a5f', 'stroke-width':1.5 }, svg); T(svg, p[0], p[1] - 18, l, { 'font-size':12, fill:'#5b6770' }); T(svg, p[0], p[1] + 8, v, { 'font-size':v.length > 22 ? 11 : 14, 'font-weight':700, fill:c || '#1f2933', class:'mono' }); };
+    nd(TL, lab[0], start); nd(TR, lab[1], top, '#e8892b'); nd(BL, lab[2], left, '#2f6fa8');
+    S('rect', { x:BR[0] - 110, y:BR[1] - 40, width:220, height:80, rx:12, fill:p1 === p2 ? '#e6f3e4' : '#fbe9e7', stroke:'#1f3a5f', 'stroke-width':1.5 }, svg);
+    T(svg, BR[0], BR[1] - 22, lab[3], { 'font-size':12, fill:'#5b6770' });
+    T(svg, BR[0], BR[1], p1, { 'font-size':p1.length > 22 ? 11 : 14, 'font-weight':700, fill:'#e8892b' });
+    T(svg, BR[0], BR[1] + 22, p2, { 'font-size':p2.length > 22 ? 11 : 14, 'font-weight':700, fill:'#2f6fa8' });
+    T(svg, 300, 345, 'オレンジ：α してから翻訳　／　青：翻訳してから α', { 'font-size':13, 'font-weight':700, fill:'#1f3a5f' });
+    const ok = p1 === p2;
+    fb($('#ntFb'), ok ? 'ok' : 'ng', ok ? '一致しました（図式が可換）。' : '一致しません（図式が可換にならない）。');
+    const exp = { rev:'反転は、要素が何であっても「順番を逆にする」だけです。翻訳 f の選び方に関係なく、いつでも一致します → <b>自然変換</b>です。f やリストを変えて確かめてください。', cat:'連結は「中身を見ずに、つなぐだけ」の操作です。だから翻訳と順番を入れ替えても結果は同じ → <b>自然変換</b>です（Spivak のスローガン：連結してから翻訳する ＝ 翻訳してから連結する）。', sort:'並べ替えは「数の大小」という、要素の中身にもとづく選び方に頼っています。f ＝ ＋1 なら一致しますが、2乗や符号反転では大小が入れ替わり、食い違うことがあります。<b>どんな f でも</b>一致するわけではないので、自然変換ではありません。' };
+    $('#ntExp').innerHTML = exp[a];
+  }
+  inputs(); draw();
+})();
+
+initTabs();
+</script>
+</body></html>
